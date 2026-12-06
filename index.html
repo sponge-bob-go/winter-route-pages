@@ -6,7 +6,7 @@
 <title>Зимний маршрут</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: studio-grade site for a civic project; black, white, light type, lots of air
    IDEA a film studio showreel of one snowy quarter; stills from the reel play the role of case-study photos
@@ -49,7 +49,7 @@ a:hover .arr{transform:translate(3px,-3px)}
 @media(hover:none){#cur,#lens{display:none}}
 /* nav */
 nav{position:fixed;top:0;left:0;right:0;z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:22px;padding-bottom:22px;color:#fff}
-nav .logo{font-size:21px;font-weight:500;letter-spacing:-.04em;text-decoration:none;mix-blend-mode:difference;justify-self:start}
+nav .logo{font-family:'Inter Tight',Onest,sans-serif;font-size:21px;font-weight:500;letter-spacing:-.04em;text-decoration:none;mix-blend-mode:difference;justify-self:start}
 nav .links{display:flex;gap:10px;mix-blend-mode:difference}
 nav .links a{text-decoration:none;font-size:17px;transition:opacity .3s}
 nav .links a.on{opacity:.5}
@@ -57,7 +57,10 @@ nav .links a:hover{opacity:.6}
 nav .talk{justify-self:end;background:rgba(12,12,14,.5);color:#fff;text-decoration:none;font-size:16px;padding:10px 18px;border-radius:999px;font-weight:500}
 /* hero */
 .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;padding-top:96px;padding-bottom:max(2.4vw,20px);background:var(--bk);position:relative;z-index:1}
-.wm{font-size:clamp(58px,15.2vw,320px);font-weight:400;letter-spacing:-.055em;line-height:.82;white-space:nowrap;display:flex;justify-content:space-between;margin-left:-.04em}
+.wm{font-family:'Inter Tight',Onest,system-ui,sans-serif;font-size:14vw;font-weight:500;letter-spacing:-.045em;line-height:1;white-space:nowrap;display:flex;justify-content:space-between}
+.wm .wd{display:inline-block;overflow:hidden;padding:.24em .1em .2em;margin:-.24em -.1em -.2em}
+.wm .l{display:inline-block;will-change:transform}
+@media(max-width:700px){.wm{flex-direction:column;align-items:flex-start;line-height:.95}}
 .hero .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,3fr) auto;gap:24px;align-items:end;font-size:19px;line-height:1.2}
 .hero .row p{margin:0}
 .hero .down{font-size:22px;animation:bob 2.4s var(--ez) infinite}
@@ -630,7 +633,11 @@ const mapRO=new ResizeObserver(drawMap);mapRO.observe(svg);
 
 /* ---------- text builders ---------- */
 const letters=(el,txt)=>{el.innerHTML=txt.split('').map(c=>`<span class="m"><span>${c===' '?'&nbsp;':c}</span></span>`).join('')};
-letters(document.getElementById('wmh'),'зимний маршрут');letters(document.getElementById('wm'),'зимний маршрут');
+const wmark=el=>{el.innerHTML='зимний маршрут'.split(' ').map(w=>`<span class="wd">${w.split('').map(c=>`<span class="l">${c}</span>`).join('')}</span>`).join('')};
+const wms=[document.getElementById('wmh'),document.getElementById('wm')];wms.forEach(wmark);
+/* fit the wordmark to the column width exactly */
+const fitWM=()=>wms.forEach(el=>{const cs=getComputedStyle(el.parentElement),avail=el.parentElement.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);el.style.fontSize='100px';const col=getComputedStyle(el).flexDirection==='column',wd=[...el.children].map(w=>w.getBoundingClientRect().width-20),ws=col?Math.max(...wd):wd.reduce((a,b)=>a+b,0)+28;el.style.fontSize=Math.min(100*avail/ws,420)+'px'});
+fitWM();addEventListener('resize',fitWM);if(document.fonts)document.fonts.ready.then(fitWM);
 document.querySelectorAll('.split').forEach(h=>{h.innerHTML=h.textContent.split(' ').map(w=>`<span class="m"><span>${esc(w)}</span></span>`).join(' ')});
 const splitWords=el=>{const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3){const f=document.createDocumentFragment();c.textContent.split(/(\s+)/).forEach(t=>{if(!t)return;if(/^\s+$/.test(t))f.appendChild(document.createTextNode(t));else{const s=document.createElement('span');s.className='w';s.textContent=t;f.appendChild(s)}});n.replaceChild(f,c)}else if(c.nodeType===1){c.classList.add('w');}})};walk(el)};
 splitWords(document.getElementById('stmt'));
@@ -704,12 +711,12 @@ if(G&&ST&&!reduce){
   if(window.Lenis){lenis=new Lenis({lerp:.08,smoothWheel:true});lenis.on('scroll',()=>ST.update());G.ticker.add(t=>lenis.raf(t*1000));G.ticker.lagSmoothing(0);
     document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href');const el=id.length>1&&document.querySelector(id);if(el){e.preventDefault();lenis.scrollTo(el,{duration:1.8})}}))}
   /* load-in */
-  G.from('#wmh .m>span',{yPercent:110,duration:1.5,ease:'expo.out',stagger:.04,delay:2.45});
+  G.from('#wmh .l',{yPercent:130,duration:1.5,ease:'expo.out',stagger:.04,delay:2.45});
   G.from('.hero .row>*',{y:30,opacity:0,duration:1.2,ease:'expo.out',stagger:.08,delay:2.8});
   G.from('nav>*',{y:-30,opacity:0,duration:1.2,ease:'expo.out',stagger:.08,delay:2.7});
   /* hero parallax: wordmark drifts and rises out, reel slides over */
   G.to('#wmh',{yPercent:60,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
-  G.to('#wmh .m>span',{yPercent:-40,opacity:.0,ease:'none',stagger:.03,scrollTrigger:{trigger:'.hero',start:'20% top',end:'bottom top',scrub:true}});
+  G.to('#wmh .l',{yPercent:-40,opacity:.0,ease:'none',stagger:.03,scrollTrigger:{trigger:'.hero',start:'20% top',end:'bottom top',scrub:true}});
   G.fromTo('#reel',{clipPath:'inset(14% 10% 0% 10%)'},{clipPath:'inset(0% 0% 0% 0%)',ease:'none',scrollTrigger:{trigger:'#reel',start:'top bottom',end:'top top',scrub:true}});
   G.fromTo('#gl',{yPercent:-6},{yPercent:6,ease:'none',scrollTrigger:{trigger:'#reel',start:'top bottom',end:'bottom top',scrub:true,onUpdate:s=>{reelP=s.progress}}});
   G.fromTo('#reelT',{yPercent:80,opacity:0},{yPercent:-40,opacity:1,ease:'none',scrollTrigger:{trigger:'#reel',start:'top 70%',end:'bottom 30%',scrub:true}});
@@ -757,7 +764,7 @@ if(G&&ST&&!reduce){
   G.from('.proto>*',{y:100,opacity:0,duration:1.4,ease:'expo.out',stagger:.15,scrollTrigger:{trigger:'.proto',start:'top 85%'}});
   /* know + footer */
   G.from('.know a',{yPercent:100,opacity:0,duration:1.4,ease:'expo.out',scrollTrigger:{trigger:'.know',start:'top 80%'}});
-  G.from('#wm .m>span',{yPercent:110,duration:1.4,ease:'expo.out',stagger:.04,scrollTrigger:{trigger:'#fwrap',start:'top 45%'}});
+  G.from('#wm .l',{yPercent:130,duration:1.4,ease:'expo.out',stagger:.04,scrollTrigger:{trigger:'#fwrap',start:'top 45%'}});
   addEventListener('load',()=>ST.refresh());
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>ST.refresh());
 }else{document.querySelectorAll('#stmt .w').forEach(w=>w.style.opacity=1);document.getElementById('stDir').style.strokeDashoffset=0;document.querySelectorAll('.stx').forEach(s=>{s.style.position='static';s.style.opacity=1});document.querySelector('.story .txt').style.height='auto';document.querySelector('.story').style.height='auto'}
